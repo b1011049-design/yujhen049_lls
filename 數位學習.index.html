@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>雅思 7 分：聽力與口說教材</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .question-block {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef3ff;
+            border-radius: 10px;
+        }
+
+        input {
+            padding: 5px 10px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #aaa;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-top: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background: #3a7afe;
+            color: white;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .correct {
+            color: green;
+            font-weight: bold;
+        }
+
+        .wrong {
+            color: red;
+            font-weight: bold;
+        }
+
+        .audio-section {
+            margin: 10px 0;
+            padding: 15px;
+            background: #fff5e6;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>雅思 7 分：聽力練習</h1>
+    <h2>Listening + Fill-in-the-Blank</h2>
+
+    <h3>選擇口音 Accent</h3>
+    <select id="accentSelector">
+        <option value="uk">英式 British</option>
+        <option value="us">美式 American</option>
+        <option value="au">澳洲 Australian</option>
+        <option value="nz">紐西蘭 New Zealand</option>
+    </select>
+
+    <div class="audio-section">
+        <h3>聽力音檔</h3>
+        <p>播放次數限制：<strong>最多 3 次</strong></p>
+        <audio id="audioPlayer" controls></audio>
+        <p>已播放：<span id="playCount">0</span> / 3</p>
+    </div>
+
+    <div class="question-block">
+        <h3>填空題</h3>
+        <p>請聽音檔後，填入缺少的字詞：</p>
+
+        <ol>
+            <li>The meeting will start at <input id="q1" placeholder="填答案">.</li>
+            <li>Please bring your <input id="q2" placeholder="填答案"> with you.</li>
+            <li>The conference will take place in <input id="q3" placeholder="填答案">.</li>
+            <li>The new project will be completed by <input id="q4" placeholder="填答案">.</li>
+            <li>She is going to study <input id="q5" placeholder="填答案"> at the university.</li>
+        </ol>
+
+        <button onclick="checkAnswers()">提交答案</button>
+        <p id="result"></p>
+    </div>
+</div>
+
+<script>
+    // ★★★★★ 這是音檔路徑，請確保你放對位置並且音檔名稱與這些一致 ★★★★★
+    const audioSources = {
+        uk: "audio/uk.mp3",  // 英式音檔
+        us: "audio/us.mp3",  // 美式音檔
+        au: "audio/au.mp3",  // 澳洲音檔
+        nz: "audio/nz.mp3"   // 紐西蘭音檔
+    };
+
+    const accentSelector = document.getElementById("accentSelector");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const playCountDisplay = document.getElementById("playCount");
+
+    let playCount = 0;
+    const playLimit = 3;
+
+    // 隨機選擇口音的函數
+    function getRandomAccent() {
+        const accents = ["uk", "us", "au", "nz"];
+        const randomIndex = Math.floor(Math.random() * accents.length);
+        return accents[randomIndex];
+    }
+
+    // 每次播放時隨機選擇口音
+    function playRandomAudio() {
+        const accent = getRandomAccent();  // 隨機選擇一個口音
+        audioPlayer.src = audioSources[accent]; // 設定音檔路徑
+        playCount = 0; // 重置播放次數
+        playCountDisplay.textContent = playCount; // 顯示播放次數
+        audioPlayer.play(); // 播放音檔
+    }
+
+    // 播放限制
+    audioPlayer.addEventListener("play", () => {
+        if (playCount >= playLimit) {
+            audioPlayer.pause();
+            alert("播放次數已達上限（3 次）");
+            return;
+        }
+        playCount++;
+        playCountDisplay.textContent = playCount;
+        if (playCount >= playLimit) {
+            audioPlayer.controls = false; // 禁止再按播放
+        }
+    });
+
+    // 正確答案
+    const answers = {
+        q1: "10",
+        q2: "passport",
+        q3: "London",
+        q4: "2023",
+        q5: "Engineering"
+    };
+
+    function checkAnswers() {
+        let score = 0;
+        let resultText = "";
+
+        const user1 = document.getElementById("q1").value.trim().toLowerCase();
+        const user2 = document.getElementById("q2").value.trim().toLowerCase();
+        const user3 = document.getElementById("q3").value.trim().toLowerCase();
+        const user4 = document.getElementById("q4").value.trim().toLowerCase();
+        const user5 = document.getElementById("q5").value.trim().toLowerCase();
+
+        if (user1 === answers.q1) score++;
+        if (user2 === answers.q2) score++;
+        if (user3 === answers.q3) score++;
+        if (user4 === answers.q4) score++;
+        if (user5 === answers.q5) score++;
+
+        resultText = `你的得分：${score} / 5<br><br>`;
+
+        resultText += `第 1 題：${user1 === answers.q1 ? "<span class='correct'>正確</span>" : "<span class='wrong'>錯誤</span>（答案：10）"}<br>`;
+        resultText += `第 2 題：${user2 === answers.q2 ? "<span class='correct'>正確</span>" : "<span class='wrong'>錯誤</span>（答案：passport）"}<br>`;
+        resultText += `第 3 題：${user3 === answers.q3 ? "<span class='correct'>正確</span>" : "<span class='wrong'>錯誤</span>（答案：London）"}<br>`;
+        resultText += `第 4 題：${user4 === answers.q4 ? "<span class='correct'>正確</span>" : "<span class='wrong'>錯誤</span>（答案：2023）"}<br>`;
+        resultText += `第 5 題：${user5 === answers.q5 ? "<span class='correct'>正確</span>" : "<span class='wrong'>錯誤</span>（答案：Engineering）"}`;
+
+        document.getElementById("result").innerHTML = resultText;
+    }
+
+    // 初始化頁面
+    playRandomAudio();  // 頁面載入時自動播放一個隨機口音的音檔
+</script>
+
+</body>
+</html>
